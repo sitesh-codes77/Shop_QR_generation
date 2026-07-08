@@ -1,0 +1,17 @@
+{
+  "name": "UPI Shop PWA",
+  "short_name": "UPI Shop",
+  "description": "Generate UPI payment QR codes and track shop totals.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
