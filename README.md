@@ -10,12 +10,10 @@ upi-shop-pwa/
     server.js
     models/
       User.js
-      Transaction.js
     middleware/
       auth.js
     routes/
       auth.js
-      transactions.js
   frontend/
     public/
       manifest.webmanifest
@@ -25,7 +23,6 @@ upi-shop-pwa/
       components/
         Login.jsx
         PosDashboard.jsx
-        AnalyticsView.jsx
       services/api.js
       utils/
         dates.js
