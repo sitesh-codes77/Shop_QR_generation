@@ -1,4 +1,10 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+const isLocalDev = import.meta.env.DEV;
+const rawApiBaseUrl = (import.meta.env.VITE_API_BASE_URL || "").trim();
+const API_BASE_URL = isLocalDev
+  ? ""
+  : rawApiBaseUrl === "/"
+    ? ""
+    : rawApiBaseUrl.replace(/\/$/, "");
 
 async function request(path, { method = "GET", body, token } = {}) {
   const headers = {
@@ -33,26 +39,6 @@ export const authApi = {
   },
   me(token) {
     return request("/api/auth/me", {
-      token,
-    });
-  },
-};
-
-export const transactionApi = {
-  create(token, amount) {
-    return request("/api/transactions", {
-      method: "POST",
-      token,
-      body: { amount },
-    });
-  },
-  total(token, startDate, endDate) {
-    const params = new URLSearchParams({
-      startDate,
-      endDate,
-    });
-
-    return request(`/api/transactions/total?${params.toString()}`, {
       token,
     });
   },

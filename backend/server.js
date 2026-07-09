@@ -6,14 +6,22 @@ const morgan = require("morgan");
 require("dotenv").config();
 
 const authRoutes = require("./routes/auth");
-const transactionRoutes = require("./routes/transactions");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const allowedOrigins = process.env.CLIENT_ORIGIN
+const configuredOrigins = process.env.CLIENT_ORIGIN
   ? process.env.CLIENT_ORIGIN.split(",").map((origin) => origin.trim())
-  : ["http://localhost:5173"];
+  : [];
+
+const allowedOrigins = Array.from(
+  new Set([
+    ...configuredOrigins,
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+  ])
+);
 
 app.use(helmet());
 app.use(
@@ -35,7 +43,6 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
-app.use("/api/transactions", transactionRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ message: "Route not found" });

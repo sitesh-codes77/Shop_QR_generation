@@ -1,5 +1,6 @@
 const TOKEN_KEY = "upiShopToken";
 const UPI_ID_KEY = "upiShopUpiId";
+const SHOP_NAME_KEY = "upiShopName";
 
 function decodeJwtPayload(token) {
   try {
@@ -27,21 +28,24 @@ export function isTokenValid(token) {
 export function getStoredSession() {
   const token = localStorage.getItem(TOKEN_KEY);
   const upiId = localStorage.getItem(UPI_ID_KEY);
+  const shopName = localStorage.getItem(SHOP_NAME_KEY) || "";
 
   if (!token || !upiId || !isTokenValid(token)) {
     clearStoredSession();
     return null;
   }
 
-  return { token, upiId };
+  return { token, upiId, shopName };
 }
 
-export function saveStoredSession({ token, upiId }) {
+export function saveStoredSession({ token, upiId, shopName }) {
   localStorage.setItem(TOKEN_KEY, token);
   localStorage.setItem(UPI_ID_KEY, upiId);
+  localStorage.setItem(SHOP_NAME_KEY, shopName || "");
 }
 
 export function clearStoredSession() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(UPI_ID_KEY);
+  localStorage.removeItem(SHOP_NAME_KEY);
 }

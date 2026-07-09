@@ -11,7 +11,7 @@ async function auth(req, res, next) {
 
     const token = header.slice("Bearer ".length);
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(payload.userId).select("_id upiId");
+    const user = await User.findById(payload.userId).select("_id upiId shopName");
 
     if (!user) {
       return res.status(401).json({ message: "User no longer exists" });

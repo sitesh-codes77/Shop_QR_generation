@@ -25,6 +25,7 @@ async function issueSession(user, statusCode, res) {
   return res.status(statusCode).json({
     token,
     upiId: user.upiId,
+    shopName: user.shopName || "",
     expiresIn: "90d",
   });
 }
@@ -35,7 +36,8 @@ router.post("/setup", async (req, res, next) => {
     const rawConfirmUpiId = typeof req.body.confirmUpiId === "string" ? req.body.confirmUpiId : "";
     const upiId = cleanUpiId(rawUpiId);
     const confirmUpiId = cleanUpiId(rawConfirmUpiId);
-    const password = req.body.password || "";
+    const password = typeof req.body.password === "string" ? req.body.password : "";
+    const shopName = typeof req.body.shopName === "string" ? req.body.shopName.trim() : "";
 
     if (!upiId || !confirmUpiId || !password) {
       return res.status(400).json({ message: "UPI ID, confirmation, and password are required" });
@@ -66,11 +68,14 @@ router.post("/setup", async (req, res, next) => {
         return res.status(401).json({ message: "Incorrect password for this UPI ID" });
       }
 
+      existingUser.shopName = shopName;
+      await existingUser.save();
+
       return issueSession(existingUser, 200, res);
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await User.create({ upiId, passwordHash });
+    const user = await User.create({ upiId, passwordHash, shopName });
 
     return issueSession(user, 201, res);
   } catch (err) {
@@ -85,7 +90,7 @@ router.post("/setup", async (req, res, next) => {
 router.post("/login", async (req, res, next) => {
   try {
     const upiId = cleanUpiId(req.body.upiId);
-    const password = req.body.password || "";
+    const password = typeof req.body.password === "string" ? req.body.password : "";
 
     if (!upiId || !password) {
       return res.status(400).json({ message: "UPI ID and password are required" });
@@ -112,6 +117,7 @@ router.post("/login", async (req, res, next) => {
 router.get("/me", auth, (req, res) => {
   res.json({
     upiId: req.user.upiId,
+    shopName: req.user.shopName || "",
   });
 });
 
